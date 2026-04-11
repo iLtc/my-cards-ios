@@ -51,6 +51,10 @@ Views ──→ ViewModels ──→ APIClient ──→ HTTP API
 
 ## Screens
 
+### 0. First Launch
+
+On app launch, if no Base URL is saved in UserDefaults, immediately present SettingsView (pushed, not modal) so the user must configure the server before anything else. The card list is not fetched until a URL is saved.
+
 ### 1. CardListView (root)
 
 - Navigation bar title: "My Cards"
