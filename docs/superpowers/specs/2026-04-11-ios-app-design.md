@@ -42,10 +42,10 @@ Views ──→ ViewModels ──→ APIClient ──→ HTTP API
 
 ### Background refresh strategy
 
-- Register `BGAppRefreshTask` on launch with identifier `com.mycards.refresh`.
+- Register `BGAppRefreshTask` on launch with identifier `io.iltc.mycards.refresh`.
 - On each task execution: fetch cards from server → overwrite cache → schedule next task.
 - iOS controls exact timing; ~1 hour is requested but not guaranteed.
-- On foreground return: if >1 hour since last fetch, trigger an immediate refresh.
+- On foreground return: if >2 hours since last fetch, trigger an immediate refresh.
 
 ---
 
@@ -124,9 +124,12 @@ Cache file: `<Documents>/cards.json` — a JSON array of `Card`.
 
 ## File Structure
 
+Xcode source root: `My Cards/` (alongside existing `My_CardsApp.swift` and `ContentView.swift`).
+
 ```
-MyCards/
-  MyCardsApp.swift               # App entry point, BGTask registration
+My Cards/
+  My_CardsApp.swift              # App entry point, BGTask registration (existing)
+  ContentView.swift              # Replace with CardListView (existing)
   Models/
     Card.swift                   # Codable struct
   Networking/
