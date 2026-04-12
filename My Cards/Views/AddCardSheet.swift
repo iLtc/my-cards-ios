@@ -33,16 +33,18 @@ struct AddCardSheet: View {
                 }
             }
         }
-        .alert("Error", isPresented: Binding(
-            get: { alertMessage != nil },
-            set: { if !$0 { alertMessage = nil } }
-        )) {
+        .alert(
+            "Error",
+            isPresented: Binding(get: { alertMessage != nil }, set: { if !$0 { alertMessage = nil } }),
+            presenting: alertMessage
+        ) { _ in
             Button("OK") {}
-        } message: {
-            Text(alertMessage ?? "")
+        } message: { message in
+            Text(message)
         }
     }
 
+    @MainActor
     private func submit() async {
         isLoading = true
         defer { isLoading = false }
