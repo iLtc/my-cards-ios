@@ -12,14 +12,17 @@ final class CardStore {
         cards = Self.load(from: fileURL)
     }
 
-    static var defaultFileURL: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("cards.json")
-    }
+    static let defaultFileURL: URL = FileManager.default
+        .urls(for: .documentDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("cards.json")
 
+    @MainActor
     func update(from serverCards: [Card]) {
         cards = serverCards
-        Self.persist(serverCards, to: fileURL)
+        let url = fileURL
+        Task.detached(priority: .utility) {
+            Self.persist(serverCards, to: url)
+        }
     }
 
     private static func persist(_ cards: [Card], to url: URL) {
