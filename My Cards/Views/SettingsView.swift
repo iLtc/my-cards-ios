@@ -20,6 +20,8 @@ struct SettingsView: View {
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                 SecureField("Password", text: $viewModel.password)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
             }
             Section {
                 Button("Save") {
