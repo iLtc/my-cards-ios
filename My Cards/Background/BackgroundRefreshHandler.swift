@@ -40,7 +40,6 @@ enum BackgroundRefreshHandler {
 
         task.expirationHandler = {
             fetchTask.cancel()
-            task.setTaskCompleted(success: false)
         }
     }
 }
