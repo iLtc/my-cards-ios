@@ -13,9 +13,9 @@ struct Card: Codable, Identifiable, Equatable {
 
     static func makeDecoder() -> JSONDecoder {
         let decoder = JSONDecoder()
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         decoder.dateDecodingStrategy = .custom { dec in
+            let formatter = ISO8601DateFormatter()
+            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
             let container = try dec.singleValueContainer()
             let str = try container.decode(String.self)
             guard let date = formatter.date(from: str) else {
@@ -31,9 +31,12 @@ struct Card: Codable, Identifiable, Equatable {
 
     static func makeEncoder() -> JSONEncoder {
         let encoder = JSONEncoder()
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        encoder.dateEncodingStrategy = .formatted(formatter)
+        encoder.dateEncodingStrategy = .custom { date, enc in
+            let formatter = ISO8601DateFormatter()
+            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            var container = enc.singleValueContainer()
+            try container.encode(formatter.string(from: date))
+        }
         return encoder
     }
 }
