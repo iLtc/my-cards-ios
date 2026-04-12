@@ -36,13 +36,13 @@ final class APIClient {
         guard let urlString = UserDefaults.standard.string(forKey: "baseURL"),
               !urlString.isEmpty,
               let url = URL(string: urlString) else { return nil }
-        let username = KeychainHelper.load(forKey: "username")
-        let password = KeychainHelper.load(forKey: "password")
+        let username = KeychainHelper.load(forKey: "username").flatMap { $0.isEmpty ? nil : $0 }
+        let password = KeychainHelper.load(forKey: "password").flatMap { $0.isEmpty ? nil : $0 }
         return APIClient(baseURL: url, username: username, password: password)
     }
 
     private func makeRequest(path: String, method: String = "GET", body: Data? = nil) -> URLRequest {
-        let url = baseURL.appendingPathComponent(path)
+        let url = baseURL.appending(path: path)
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.httpBody = body
@@ -69,7 +69,7 @@ final class APIClient {
     }
 
     func createCard(name: String) async throws -> Card {
-        let body = try! JSONEncoder().encode(["name": name])
+        let body = try JSONEncoder().encode(["name": name])
         let request = makeRequest(path: "api/cards", method: "POST", body: body)
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {

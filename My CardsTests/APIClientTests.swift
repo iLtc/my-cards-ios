@@ -65,7 +65,8 @@ final class APIClientTests: XCTestCase {
         let authHeader = mockSession.lastRequest?.value(forHTTPHeaderField: "Authorization")
         XCTAssertNotNil(authHeader)
         XCTAssertTrue(authHeader!.hasPrefix("Basic "))
-        let decoded = String(data: Data(base64Encoded: String(authHeader!.dropFirst(6)))!, encoding: .utf8)
+        let base64Part = String(authHeader!.dropFirst(6))
+        let decoded = try XCTUnwrap(Data(base64Encoded: base64Part).flatMap { String(data: $0, encoding: .utf8) })
         XCTAssertEqual(decoded, "alan:secret")
     }
 
@@ -102,6 +103,52 @@ final class APIClientTests: XCTestCase {
 
         XCTAssertEqual(mockSession.lastRequest?.url?.path, "/api/cards")
         XCTAssertEqual(mockSession.lastRequest?.httpMethod, "GET")
+    }
+
+    func testUseCardBuildsCorrectURLAndMethod() async throws {
+        let json = """
+        {"id":1,"name":"Visa","updated_at":"2026-03-10T12:00:00.000000Z"}
+        """.data(using: .utf8)!
+        mockSession.stubbedData = json
+
+        _ = try await client.useCard(id: 42)
+
+        XCTAssertEqual(mockSession.lastRequest?.url?.path, "/api/cards/42")
+        XCTAssertEqual(mockSession.lastRequest?.httpMethod, "POST")
+        XCTAssertNil(mockSession.lastRequest?.httpBody)
+    }
+
+    func testUseCardThrowsOnNon200() async {
+        mockSession.stubbedStatusCode = 500
+
+        await XCTAssertThrowsErrorAsync(try await client.useCard(id: 1)) { error in
+            XCTAssertEqual(error as? APIError, APIError.httpError(500))
+        }
+    }
+
+    func testCreateCardBuildsCorrectRequest() async throws {
+        let json = """
+        {"id":3,"name":"Chase","updated_at":"2026-04-01T08:00:00.000000Z"}
+        """.data(using: .utf8)!
+        mockSession.stubbedStatusCode = 201
+        mockSession.stubbedData = json
+
+        _ = try await client.createCard(name: "Chase")
+
+        XCTAssertEqual(mockSession.lastRequest?.url?.path, "/api/cards")
+        XCTAssertEqual(mockSession.lastRequest?.httpMethod, "POST")
+        XCTAssertEqual(mockSession.lastRequest?.value(forHTTPHeaderField: "Content-Type"), "application/json")
+        let body = try XCTUnwrap(mockSession.lastRequest?.httpBody)
+        let decoded = try JSONDecoder().decode([String: String].self, from: body)
+        XCTAssertEqual(decoded["name"], "Chase")
+    }
+
+    func testListCardsThrowsDecodingErrorOnMalformedJSON() async {
+        mockSession.stubbedData = "not json".data(using: .utf8)!
+
+        await XCTAssertThrowsErrorAsync(try await client.listCards()) { error in
+            XCTAssertEqual(error as? APIError, APIError.decodingError)
+        }
     }
 }
 
