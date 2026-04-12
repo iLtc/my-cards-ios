@@ -1,0 +1,36 @@
+// My Cards/Views/SettingsView.swift
+import SwiftUI
+
+struct SettingsView: View {
+    @State private var viewModel = SettingsViewModel()
+    @Environment(\.dismiss) private var dismiss
+    // Hide back button until a URL is saved (first-launch scenario)
+    @AppStorage("baseURL") private var savedBaseURL: String = ""
+
+    var body: some View {
+        Form {
+            Section("Server") {
+                TextField("Base URL", text: $viewModel.baseURL)
+                    .keyboardType(.URL)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+            }
+            Section("Authentication (optional)") {
+                TextField("Username", text: $viewModel.username)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                SecureField("Password", text: $viewModel.password)
+            }
+            Section {
+                Button("Save") {
+                    viewModel.save()
+                    dismiss()
+                }
+                .disabled(!viewModel.isSaveEnabled)
+            }
+        }
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(savedBaseURL.isEmpty)
+    }
+}
