@@ -16,11 +16,16 @@ final class SettingsViewModel {
 
     var isSaveEnabled: Bool {
         let trimmed = baseURL.trimmingCharacters(in: .whitespaces)
-        return !trimmed.isEmpty && URL(string: trimmed) != nil
+        guard let url = URL(string: trimmed),
+              let scheme = url.scheme,
+              (scheme == "http" || scheme == "https"),
+              url.host != nil else { return false }
+        return true
     }
 
     func save() {
         let trimmed = baseURL.trimmingCharacters(in: .whitespaces)
+        baseURL = trimmed
         UserDefaults.standard.set(trimmed, forKey: "baseURL")
         KeychainHelper.save(username, forKey: "username")
         KeychainHelper.save(password, forKey: "password")
