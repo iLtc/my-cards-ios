@@ -8,6 +8,7 @@ struct CardListView: View {
     @State private var showAddSheet = false
     @State private var showSettings = false
     @AppStorage("baseURL") private var baseURL: String = ""
+    @Environment(\.scenePhase) private var scenePhase
 
     init(cardStore: CardStore) {
         self.cardStore = cardStore
@@ -89,8 +90,8 @@ struct CardListView: View {
             if let c = client { await viewModel.fetchCards(using: c) }
         }
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active {
-                Task { if let c = client { await viewModel.refreshIfStale(using: c) } }
+            if newPhase == .active, let c = client {
+                Task { await viewModel.refreshIfStale(using: c) }
             }
         }
         .sheet(isPresented: $showAddSheet) {
@@ -105,11 +106,9 @@ struct CardListView: View {
         }
         // After returning from Settings, re-fetch if we now have a URL
         .onAppear {
-            if !baseURL.isEmpty, viewModel.lastFetchDate == nil {
-                Task { if let c = client { await viewModel.fetchCards(using: c) } }
+            if !baseURL.isEmpty, viewModel.lastFetchDate == nil, let c = client {
+                Task { await viewModel.fetchCards(using: c) }
             }
         }
     }
-
-    @Environment(\.scenePhase) private var scenePhase
 }
