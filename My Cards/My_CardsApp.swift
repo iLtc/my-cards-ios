@@ -1,17 +1,19 @@
-//
-//  My_CardsApp.swift
-//  My Cards
-//
-//  Created by Alan Luo on 4/11/26.
-//
-
+// My Cards/My_CardsApp.swift
 import SwiftUI
 
 @main
 struct My_CardsApp: App {
+    @State private var cardStore = CardStore()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            NavigationStack {
+                CardListView(cardStore: cardStore)
+            }
+            .task {
+                BackgroundRefreshHandler.register(cardStore: cardStore)
+                BackgroundRefreshHandler.scheduleNext()
+            }
         }
     }
 }
