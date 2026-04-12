@@ -2,6 +2,7 @@
 import Foundation
 import Observation
 
+@MainActor
 @Observable
 final class CardListViewModel {
     var isLoading = false
@@ -31,6 +32,7 @@ final class CardListViewModel {
 
     func useCard(_ card: Card, using client: APIClient) async {
         do {
+            // Discard the returned card; a full refresh follows to sync the entire list.
             _ = try await client.useCard(id: card.id)
             await fetchCards(using: client)
         } catch {
