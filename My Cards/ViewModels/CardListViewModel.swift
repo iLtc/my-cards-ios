@@ -1,0 +1,56 @@
+// My Cards/ViewModels/CardListViewModel.swift
+import Foundation
+import Observation
+
+@Observable
+final class CardListViewModel {
+    var isLoading = false
+    var errorMessage: String?
+    private(set) var lastFetchDate: Date?
+
+    private let cardStore: CardStore
+
+    var cards: [Card] { cardStore.cards }
+
+    init(cardStore: CardStore) {
+        self.cardStore = cardStore
+    }
+
+    func fetchCards(using client: APIClient) async {
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+        do {
+            let cards = try await client.listCards()
+            cardStore.update(from: cards)
+            lastFetchDate = Date()
+        } catch {
+            errorMessage = "Failed to refresh. Showing cached data."
+        }
+    }
+
+    func useCard(_ card: Card, using client: APIClient) async {
+        do {
+            _ = try await client.useCard(id: card.id)
+            await fetchCards(using: client)
+        } catch {
+            errorMessage = "Failed to use card. Please try again."
+        }
+    }
+
+    func deleteCard(_ card: Card, using client: APIClient) async {
+        do {
+            try await client.deleteCard(id: card.id)
+            await fetchCards(using: client)
+        } catch {
+            errorMessage = "Failed to delete card. Please try again."
+        }
+    }
+
+    /// Fetches only if the last fetch was more than 2 hours ago.
+    func refreshIfStale(using client: APIClient) async {
+        guard let last = lastFetchDate,
+              Date().timeIntervalSince(last) > 2 * 3600 else { return }
+        await fetchCards(using: client)
+    }
+}
