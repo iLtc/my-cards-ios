@@ -21,22 +21,9 @@
 		248D933E2F8B29C300C71CBD /* My CardsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "My CardsTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		248D93392F8B28F900C71CBD /* Exceptions for "My Cards" folder in "My Cards" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				"My-Cards-Info.plist",
-			);
-			target = 248D93292F8A31E700C71CBD /* My Cards */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		248D932C2F8A31E700C71CBD /* My Cards */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				248D93392F8B28F900C71CBD /* Exceptions for "My Cards" folder in "My Cards" target */,
-			);
 			path = "My Cards";
 			sourceTree = "<group>";
 		};

@@ -25,12 +25,12 @@ final class CardStore {
         }
     }
 
-    private static func persist(_ cards: [Card], to url: URL) {
+    nonisolated private static func persist(_ cards: [Card], to url: URL) {
         guard let data = try? Card.makeEncoder().encode(cards) else { return }
         try? data.write(to: url, options: .atomic)
     }
 
-    private static func load(from url: URL) -> [Card] {
+    nonisolated private static func load(from url: URL) -> [Card] {
         guard let data = try? Data(contentsOf: url) else { return [] }
         return (try? Card.makeDecoder().decode([Card].self, from: data)) ?? []
     }

@@ -11,7 +11,7 @@ struct Card: Codable, Identifiable, Equatable {
         case updatedAt = "updated_at"
     }
 
-    static func makeDecoder() -> JSONDecoder {
+    nonisolated static func makeDecoder() -> JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { dec in
             let formatter = ISO8601DateFormatter()
@@ -29,7 +29,7 @@ struct Card: Codable, Identifiable, Equatable {
         return decoder
     }
 
-    static func makeEncoder() -> JSONEncoder {
+    nonisolated static func makeEncoder() -> JSONEncoder {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .custom { date, enc in
             let formatter = ISO8601DateFormatter()
