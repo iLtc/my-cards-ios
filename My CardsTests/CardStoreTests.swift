@@ -22,48 +22,52 @@ final class CardStoreTests: XCTestCase {
         XCTAssertTrue(store.cards.isEmpty)
     }
 
-    private func waitForPersist() {
-        let exp = expectation(description: "persist")
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.5) { exp.fulfill() }
-        wait(for: [exp], timeout: 1.0)
-    }
-
     @MainActor
-    func testUpdatePersistsCardsToFile() {
+    func testUpdatePersistsCardsToFile() async {
         let cards = [
             Card(id: 1, name: "Visa", updatedAt: Date()),
             Card(id: 2, name: "Amex", updatedAt: Date())
         ]
         store.update(from: cards)
-        waitForPersist()
+        await store.flushPendingWrites()
 
         let store2 = CardStore(fileURL: tempURL)
-        XCTAssertEqual(store2.cards.count, 2)
-        XCTAssertEqual(store2.cards[0].name, "Visa")
-        XCTAssertEqual(store2.cards[1].name, "Amex")
+        XCTAssertEqual(store2.cards.map(\.name), ["Visa", "Amex"])
     }
 
     @MainActor
-    func testUpdateOverwritesPreviousCache() {
+    func testUpdateOverwritesPreviousCache() async {
         store.update(from: [Card(id: 1, name: "Old", updatedAt: Date())])
         store.update(from: [Card(id: 2, name: "New", updatedAt: Date())])
-        waitForPersist()
+        await store.flushPendingWrites()
 
         let store2 = CardStore(fileURL: tempURL)
-        XCTAssertEqual(store2.cards.count, 1)
-        XCTAssertEqual(store2.cards[0].name, "New")
+        XCTAssertEqual(store2.cards.map(\.name), ["New"])
+    }
+
+    /// Asserts the invariant the persist chain exists to guarantee: after a burst of
+    /// updates, disk holds the newest snapshot. Scheduling is not controllable from a
+    /// test, so this documents the contract rather than forcing a reordering.
+    @MainActor
+    func testLastUpdateWinsOnDiskAfterRapidUpdates() async {
+        for i in 1...20 {
+            store.update(from: [Card(id: i, name: "Card \(i)", updatedAt: Date())])
+        }
+        await store.flushPendingWrites()
+
+        let store2 = CardStore(fileURL: tempURL)
+        XCTAssertEqual(store2.cards.map(\.name), ["Card 20"])
     }
 
     @MainActor
-    func testServerDataWinsOnConflict() {
+    func testServerDataWinsOnConflict() async {
         store.update(from: [Card(id: 1, name: "Local", updatedAt: Date())])
         store.update(from: [Card(id: 1, name: "Server", updatedAt: Date())])
-        waitForPersist()
+        await store.flushPendingWrites()
 
-        XCTAssertEqual(store.cards[0].name, "Server")
+        XCTAssertEqual(store.cards.map(\.name), ["Server"])
 
         let store2 = CardStore(fileURL: tempURL)
-        XCTAssertEqual(store2.cards.count, 1)
-        XCTAssertEqual(store2.cards[0].name, "Server")
+        XCTAssertEqual(store2.cards.map(\.name), ["Server"])
     }
 }

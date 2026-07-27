@@ -16,13 +16,26 @@ final class CardStore {
         .urls(for: .documentDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("cards.json")
 
+    /// Tail of the persist chain. Not observed — mutating it must never invalidate a view.
+    @ObservationIgnored private var persistTask: Task<Void, Never>?
+
     @MainActor
     func update(from serverCards: [Card]) {
         cards = serverCards
         let url = fileURL
-        Task.detached(priority: .utility) {
+        // Chain each write behind the previous one. Independent tasks are unordered, so
+        // an earlier snapshot could otherwise land last and leave stale data on disk.
+        let previous = persistTask
+        persistTask = Task.detached(priority: .utility) {
+            await previous?.value
             Self.persist(serverCards, to: url)
         }
+    }
+
+    /// Waits for any in-flight cache write to land.
+    @MainActor
+    func flushPendingWrites() async {
+        await persistTask?.value
     }
 
     nonisolated private static func persist(_ cards: [Card], to url: URL) {
