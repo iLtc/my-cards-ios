@@ -81,7 +81,9 @@ struct CardListView: View {
                 ProgressView()
             }
         }
-        .task {
+        // Keyed on baseURL so saving a URL in Settings re-runs this instead of
+        // needing a second fetch trigger in onAppear.
+        .task(id: baseURL) {
             // First-launch: push Settings if no URL configured
             if baseURL.isEmpty {
                 showSettings = true
@@ -103,12 +105,6 @@ struct CardListView: View {
         }
         .navigationDestination(isPresented: $showSettings) {
             SettingsView()
-        }
-        // After returning from Settings, re-fetch if we now have a URL
-        .onAppear {
-            if !baseURL.isEmpty, viewModel.lastFetchDate == nil, let c = client {
-                Task { await viewModel.fetchCards(using: c) }
-            }
         }
     }
 }
