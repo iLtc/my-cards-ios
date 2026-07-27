@@ -23,7 +23,12 @@ struct SettingsView: View {
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
             }
-            Section {
+        }
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(savedBaseURL.isEmpty)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
                 Button("Save") {
                     viewModel.save()
                     dismiss()
@@ -31,8 +36,5 @@ struct SettingsView: View {
                 .disabled(!viewModel.isSaveEnabled)
             }
         }
-        .navigationTitle("Settings")
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(savedBaseURL.isEmpty)
     }
 }

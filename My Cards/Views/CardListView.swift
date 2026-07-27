@@ -42,11 +42,16 @@ struct CardListView: View {
                                 }
                             }
                         )
+                        .transition(.asymmetric(
+                            insertion: .opacity.combined(with: .move(edge: .top)),
+                            removal: .opacity.combined(with: .scale(scale: 0.8))
+                        ))
                     }
                 }
             }
             .padding()
         }
+        .animation(.spring(duration: 0.4), value: viewModel.cards)
         .navigationTitle("My Cards")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

@@ -31,6 +31,7 @@ struct CardRowView: View {
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .alert("Use \(card.name)?", isPresented: $showUseAlert) {
             Button("Use Card") { Task { await onUse() } }
+                .keyboardShortcut(.defaultAction)
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This card will be moved to the end of the queue.")
