@@ -22,9 +22,15 @@ final class CardListViewModel {
         errorMessage = nil
         defer { isLoading = false }
         do {
-            let cards = try await client.listCards()
+            // SwiftUI cancels the `.refreshable` task when the view re-renders mid-refresh.
+            // Run the request unstructured so it outlives that cancellation.
+            let cards = try await Task { try await client.listCards() }.value
             cardStore.update(from: cards)
             lastFetchDate = Date()
+        } catch is CancellationError {
+            // Not a failure — nothing to report.
+        } catch let error as URLError where error.code == .cancelled {
+            // Same, as surfaced by URLSession.
         } catch {
             errorMessage = "Failed to refresh. Showing cached data."
         }
