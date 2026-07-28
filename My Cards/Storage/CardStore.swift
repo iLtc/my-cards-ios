@@ -5,11 +5,19 @@ import Observation
 @Observable
 final class CardStore {
     var cards: [Card] = []
+    /// When the cache last matched the server, from any source (foreground fetch or
+    /// background refresh). Persisted so staleness checks survive app relaunches.
+    private(set) var lastSyncDate: Date?
     private let fileURL: URL
+    private let defaults: UserDefaults
 
-    init(fileURL: URL = CardStore.defaultFileURL) {
+    static let lastSyncDateKey = "lastSyncDate"
+
+    init(fileURL: URL = CardStore.defaultFileURL, defaults: UserDefaults = .standard) {
         self.fileURL = fileURL
+        self.defaults = defaults
         cards = Self.load(from: fileURL)
+        lastSyncDate = defaults.object(forKey: Self.lastSyncDateKey) as? Date
     }
 
     static let defaultFileURL: URL = FileManager.default
@@ -22,6 +30,8 @@ final class CardStore {
     @MainActor
     func update(from serverCards: [Card]) {
         cards = serverCards
+        lastSyncDate = Date()
+        defaults.set(lastSyncDate, forKey: Self.lastSyncDateKey)
         let url = fileURL
         // Chain each write behind the previous one. Independent tasks are unordered, so
         // an earlier snapshot could otherwise land last and leave stale data on disk.

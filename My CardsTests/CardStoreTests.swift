@@ -59,6 +59,24 @@ final class CardStoreTests: XCTestCase {
         XCTAssertEqual(store2.cards.map(\.name), ["Card 20"])
     }
 
+    /// The sync date must survive a relaunch so app-open staleness checks work
+    /// across cold starts.
+    @MainActor
+    func testUpdateRecordsLastSyncDateAndItSurvivesRelaunch() async {
+        let suiteName = UUID().uuidString
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = CardStore(fileURL: tempURL, defaults: defaults)
+        XCTAssertNil(store.lastSyncDate)
+
+        store.update(from: [Card(id: 1, name: "Visa", updatedAt: Date())])
+        XCTAssertNotNil(store.lastSyncDate)
+
+        let relaunched = CardStore(fileURL: tempURL, defaults: defaults)
+        XCTAssertEqual(relaunched.lastSyncDate, store.lastSyncDate)
+    }
+
     @MainActor
     func testServerDataWinsOnConflict() async {
         store.update(from: [Card(id: 1, name: "Local", updatedAt: Date())])

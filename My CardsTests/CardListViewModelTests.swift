@@ -24,10 +24,31 @@ private final class SlowURLSession: URLSessionProtocol {
     }
 }
 
+/// A session that succeeds and counts how many requests it served.
+private final class CountingURLSession: URLSessionProtocol {
+    let payload: Data
+    let delay: Duration
+    private(set) var callCount = 0
+    init(payload: Data = Data("[]".utf8), delay: Duration = .zero) {
+        self.payload = payload
+        self.delay = delay
+    }
+    func data(for request: URLRequest) async throws -> (Data, URLResponse) {
+        callCount += 1
+        if delay > .zero { try await Task.sleep(for: delay) }
+        let response = HTTPURLResponse(
+            url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil
+        )!
+        return (payload, response)
+    }
+}
+
 final class CardListViewModelTests: XCTestCase {
     private var tempURL: URL!
     private var tempLogURL: URL!
     private var refreshLog: RefreshLogStore!
+    private var suiteName: String!
+    private var defaults: UserDefaults!
 
     override func setUp() {
         super.setUp()
@@ -36,11 +57,14 @@ final class CardListViewModelTests: XCTestCase {
         tempLogURL = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString + ".json")
         refreshLog = RefreshLogStore(fileURL: tempLogURL)
+        suiteName = UUID().uuidString
+        defaults = UserDefaults(suiteName: suiteName)
     }
 
     override func tearDown() {
         try? FileManager.default.removeItem(at: tempURL)
         try? FileManager.default.removeItem(at: tempLogURL)
+        defaults.removePersistentDomain(forName: suiteName)
         super.tearDown()
     }
 
@@ -50,7 +74,10 @@ final class CardListViewModelTests: XCTestCase {
 
     @MainActor
     private func makeViewModel() -> CardListViewModel {
-        CardListViewModel(cardStore: CardStore(fileURL: tempURL), refreshLog: refreshLog)
+        CardListViewModel(
+            cardStore: CardStore(fileURL: tempURL, defaults: defaults),
+            refreshLog: refreshLog
+        )
     }
 
     /// SwiftUI cancels the `.refreshable` task on re-render; URLSession surfaces that as
@@ -151,5 +178,61 @@ final class CardListViewModelTests: XCTestCase {
         await viewModel.fetchCards(using: client)
 
         XCTAssertTrue(refreshLog.entries.isEmpty)
+    }
+
+    // MARK: - Staleness threshold
+
+    @MainActor
+    func testRefreshIfStaleFetchesWhenNeverSynced() async {
+        let session = CountingURLSession()
+        let viewModel = makeViewModel()
+
+        await viewModel.refreshIfStale(using: makeClient(session: session))
+
+        XCTAssertEqual(session.callCount, 1)
+        XCTAssertEqual(refreshLog.entries.map(\.trigger), [.appOpen])
+    }
+
+    @MainActor
+    func testRefreshIfStaleSkipsWhenLastSyncIsRecent() async {
+        defaults.set(Date(), forKey: CardStore.lastSyncDateKey)
+        let session = CountingURLSession()
+        let viewModel = makeViewModel()
+
+        await viewModel.refreshIfStale(using: makeClient(session: session))
+
+        XCTAssertEqual(session.callCount, 0)
+        XCTAssertTrue(refreshLog.entries.isEmpty)
+    }
+
+    /// The persisted sync date must survive "relaunch" (a fresh store instance).
+    @MainActor
+    func testRefreshIfStaleFetchesWhenLastSyncIsOlderThanThreshold() async {
+        let stale = Date().addingTimeInterval(-(CardListViewModel.staleThreshold + 60))
+        defaults.set(stale, forKey: CardStore.lastSyncDateKey)
+        let session = CountingURLSession()
+        let viewModel = makeViewModel()
+
+        await viewModel.refreshIfStale(using: makeClient(session: session))
+
+        XCTAssertEqual(session.callCount, 1)
+        XCTAssertEqual(refreshLog.entries.map(\.trigger), [.appOpen])
+    }
+
+    /// Launch runs the staleness check from both `.task` and the scene-phase
+    /// change; only one network call (and one log entry) may result.
+    @MainActor
+    func testConcurrentRefreshIfStaleFetchesOnlyOnce() async {
+        let session = CountingURLSession(delay: .milliseconds(50))
+        let viewModel = makeViewModel()
+        let client = makeClient(session: session)
+
+        let first = Task { await viewModel.refreshIfStale(using: client) }
+        try? await Task.sleep(for: .milliseconds(5))
+        await viewModel.refreshIfStale(using: client)
+        await first.value
+
+        XCTAssertEqual(session.callCount, 1)
+        XCTAssertEqual(refreshLog.entries.count, 1)
     }
 }

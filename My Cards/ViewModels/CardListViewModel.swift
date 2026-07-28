@@ -7,7 +7,9 @@ import Observation
 final class CardListViewModel {
     var isLoading = false
     var errorMessage: String?
-    private(set) var lastFetchDate: Date?
+
+    /// How old the last successful sync may be before an app open triggers a refresh.
+    static let staleThreshold: TimeInterval = 2 * 3600
 
     private let cardStore: CardStore
     private let refreshLog: RefreshLogStore
@@ -30,7 +32,6 @@ final class CardListViewModel {
             // Run the request unstructured so it outlives that cancellation.
             let cards = try await Task { try await client.listCards() }.value
             cardStore.update(from: cards)
-            lastFetchDate = Date()
             if let trigger { refreshLog.append(trigger: trigger, success: true) }
         } catch is CancellationError {
             // Not a failure — nothing to report.
@@ -61,10 +62,13 @@ final class CardListViewModel {
         }
     }
 
-    /// Fetches only if the last fetch was more than 2 hours ago.
+    /// Fetches only if we've never synced or the last sync (from any source,
+    /// including background refresh) is older than the threshold.
     func refreshIfStale(using client: APIClient) async {
-        guard let last = lastFetchDate,
-              Date().timeIntervalSince(last) > 2 * 3600 else { return }
+        // Launch runs this from both `.task` and the scene-phase change; one is enough.
+        guard !isLoading else { return }
+        if let last = cardStore.lastSyncDate,
+           Date().timeIntervalSince(last) <= Self.staleThreshold { return }
         await fetchCards(using: client, trigger: .appOpen)
     }
 }

@@ -8,6 +8,7 @@ struct CardListView: View {
     @State private var viewModel: CardListViewModel
     @State private var showAddSheet = false
     @State private var showSettings = false
+    @State private var hasHandledLaunch = false
     @AppStorage("baseURL") private var baseURL: String = ""
     @Environment(\.scenePhase) private var scenePhase
 
@@ -96,7 +97,15 @@ struct CardListView: View {
                 showSettings = true
                 return
             }
-            if let c = client { await viewModel.fetchCards(using: c, trigger: .appOpen) }
+            guard let c = client else { return }
+            if hasHandledLaunch {
+                // Base URL changed in Settings — the cache belongs to the old
+                // server, so fetch regardless of staleness. Not a refresh event.
+                await viewModel.fetchCards(using: c)
+            } else {
+                hasHandledLaunch = true
+                await viewModel.refreshIfStale(using: c)
+            }
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active, let c = client {
