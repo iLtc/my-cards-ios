@@ -10,7 +10,7 @@ final class CardStoreTests: XCTestCase {
         super.setUp()
         tempURL = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString + ".json")
-        store = CardStore(fileURL: tempURL)
+        store = CardStore(fileURL: tempURL, widgetSnapshots: WidgetSnapshotStore(directoryURL: nil, reloadWidgets: {}))
     }
 
     override func tearDown() {
@@ -31,7 +31,7 @@ final class CardStoreTests: XCTestCase {
         store.update(from: cards)
         await store.flushPendingWrites()
 
-        let store2 = CardStore(fileURL: tempURL)
+        let store2 = CardStore(fileURL: tempURL, widgetSnapshots: WidgetSnapshotStore(directoryURL: nil, reloadWidgets: {}))
         XCTAssertEqual(store2.cards.map(\.name), ["Visa", "Amex"])
     }
 
@@ -41,7 +41,7 @@ final class CardStoreTests: XCTestCase {
         store.update(from: [Card(id: 2, name: "New", updatedAt: Date())])
         await store.flushPendingWrites()
 
-        let store2 = CardStore(fileURL: tempURL)
+        let store2 = CardStore(fileURL: tempURL, widgetSnapshots: WidgetSnapshotStore(directoryURL: nil, reloadWidgets: {}))
         XCTAssertEqual(store2.cards.map(\.name), ["New"])
     }
 
@@ -55,7 +55,7 @@ final class CardStoreTests: XCTestCase {
         }
         await store.flushPendingWrites()
 
-        let store2 = CardStore(fileURL: tempURL)
+        let store2 = CardStore(fileURL: tempURL, widgetSnapshots: WidgetSnapshotStore(directoryURL: nil, reloadWidgets: {}))
         XCTAssertEqual(store2.cards.map(\.name), ["Card 20"])
     }
 
@@ -67,13 +67,13 @@ final class CardStoreTests: XCTestCase {
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
-        let store = CardStore(fileURL: tempURL, defaults: defaults)
+        let store = CardStore(fileURL: tempURL, defaults: defaults, widgetSnapshots: WidgetSnapshotStore(directoryURL: nil, reloadWidgets: {}))
         XCTAssertNil(store.lastSyncDate)
 
         store.update(from: [Card(id: 1, name: "Visa", updatedAt: Date())])
         XCTAssertNotNil(store.lastSyncDate)
 
-        let relaunched = CardStore(fileURL: tempURL, defaults: defaults)
+        let relaunched = CardStore(fileURL: tempURL, defaults: defaults, widgetSnapshots: WidgetSnapshotStore(directoryURL: nil, reloadWidgets: {}))
         XCTAssertEqual(relaunched.lastSyncDate, store.lastSyncDate)
     }
 
@@ -85,7 +85,51 @@ final class CardStoreTests: XCTestCase {
 
         XCTAssertEqual(store.cards.map(\.name), ["Server"])
 
-        let store2 = CardStore(fileURL: tempURL)
+        let store2 = CardStore(fileURL: tempURL, widgetSnapshots: WidgetSnapshotStore(directoryURL: nil, reloadWidgets: {}))
         XCTAssertEqual(store2.cards.map(\.name), ["Server"])
+    }
+
+    /// Every successful sync must publish the first card to the widgets.
+    @MainActor
+    func testUpdateWritesWidgetSnapshot() {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        var reloadCount = 0
+        let snapshots = WidgetSnapshotStore(directoryURL: dir, reloadWidgets: { reloadCount += 1 })
+        let store = CardStore(fileURL: tempURL, widgetSnapshots: snapshots)
+
+        store.update(from: [
+            Card(id: 1, name: "Visa", updatedAt: Date()),
+            Card(id: 2, name: "Amex", updatedAt: Date())
+        ])
+
+        let snapshot = snapshots.read()
+        XCTAssertEqual(snapshot?.firstCardName, "Visa")
+        XCTAssertEqual(reloadCount, 1)
+        XCTAssertEqual(
+            snapshot?.lastSyncDate.timeIntervalSince1970 ?? 0,
+            store.lastSyncDate?.timeIntervalSince1970 ?? -1,
+            accuracy: 0.001
+        )
+    }
+
+    @MainActor
+    func testUpdateWithEmptyListWritesSnapshotWithNilName() {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let snapshots = WidgetSnapshotStore(directoryURL: dir, reloadWidgets: {})
+        let store = CardStore(fileURL: tempURL, widgetSnapshots: snapshots)
+
+        store.update(from: [])
+
+        let snapshot = snapshots.read()
+        XCTAssertNotNil(snapshot)
+        XCTAssertNil(snapshot?.firstCardName)
     }
 }

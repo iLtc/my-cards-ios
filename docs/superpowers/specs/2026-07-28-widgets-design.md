@@ -10,8 +10,9 @@ least-recently-used card, i.e. the one the user should use next):
 
 1. **Home screen widget** (small, 2×2 only): card name plus the time of the
    last successful data refresh.
-2. **Lock screen widget** (inline only): today's date and the card name on one
-   line, e.g. `Mon, Jul 28 | Costco Anywhere`.
+2. **Lock screen widget** (inline only): the card name. (iOS renders today's
+   date beside the inline slot itself, so the widget draws only the name —
+   QA-driven change from the original date-plus-name design.)
 
 Tapping either widget opens the app (WidgetKit's default tap behavior — no
 custom deep linking).
@@ -25,9 +26,9 @@ custom deep linking).
   relative text ("5 min ago"), counting from the last *successful* sync from
   any source: app-open refresh, pull-to-refresh, background refresh, or the
   follow-up fetch after a mutation (use/add/delete).
-- The lock screen inline widget replaces the user's current date line, so it
-  must render **today's date** itself and keep it correct across midnight
-  without the app running.
+- The lock screen inline widget shows only the card name — iOS renders
+  today's date beside the inline slot automatically, so the widget must not
+  draw the date itself.
 - Widgets never fetch from the network and never touch credentials.
 
 ## Approach
@@ -99,11 +100,10 @@ live without timeline re-renders. Timeline: a single entry with a `.never`
 reload policy — the app pushes reloads via `reloadAllTimelines()`.
 
 **Lock screen — `.accessoryInline` only.**
-One line: `<abbreviated date> | <card name>` (e.g. `Mon, Jul 28 | Costco
-Anywhere`; long names truncate). Because the date must roll over at midnight
-with no app involvement, this provider pre-generates one entry per upcoming
-midnight (7 days ahead) with an `.atEnd` policy; app-pushed reloads regenerate
-the window whenever data changes.
+One line: the card name (long names truncate). iOS renders today's date
+beside the inline slot itself. Both widgets share one timeline provider:
+a single entry with a `.never` reload policy, refreshed by app-pushed
+reloads whenever data changes.
 
 **Empty states (both widgets):**
 - No snapshot file (or undecodable): "Open My Cards".

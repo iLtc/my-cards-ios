@@ -10,12 +10,18 @@ final class CardStore {
     private(set) var lastSyncDate: Date?
     private let fileURL: URL
     private let defaults: UserDefaults
+    private let widgetSnapshots: WidgetSnapshotStore
 
     static let lastSyncDateKey = "lastSyncDate"
 
-    init(fileURL: URL = CardStore.defaultFileURL, defaults: UserDefaults = .standard) {
+    init(
+        fileURL: URL = CardStore.defaultFileURL,
+        defaults: UserDefaults = .standard,
+        widgetSnapshots: WidgetSnapshotStore = WidgetSnapshotStore()
+    ) {
         self.fileURL = fileURL
         self.defaults = defaults
+        self.widgetSnapshots = widgetSnapshots
         cards = Self.load(from: fileURL)
         lastSyncDate = defaults.object(forKey: Self.lastSyncDateKey) as? Date
     }
@@ -30,8 +36,10 @@ final class CardStore {
     @MainActor
     func update(from serverCards: [Card]) {
         cards = serverCards
-        lastSyncDate = Date()
-        defaults.set(lastSyncDate, forKey: Self.lastSyncDateKey)
+        let now = Date()
+        lastSyncDate = now
+        defaults.set(now, forKey: Self.lastSyncDateKey)
+        widgetSnapshots.write(firstCardName: serverCards.first?.name, lastSyncDate: now)
         let url = fileURL
         // Chain each write behind the previous one. Independent tasks are unordered, so
         // an earlier snapshot could otherwise land last and leave stale data on disk.

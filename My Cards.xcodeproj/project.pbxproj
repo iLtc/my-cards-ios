@@ -6,7 +6,20 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		2465EC233018ADC7003A59EA /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2465EC223018ADC7003A59EA /* WidgetKit.framework */; };
+		2465EC253018ADC7003A59EA /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2465EC243018ADC7003A59EA /* SwiftUI.framework */; };
+		2465EC303018ADC8003A59EA /* My Cards WidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2465EC203018ADC7003A59EA /* My Cards WidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
+		2465EC2E3018ADC8003A59EA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 248D93222F8A31E700C71CBD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2465EC1F3018ADC7003A59EA;
+			remoteInfo = "My Cards WidgetsExtension";
+		};
 		248D93422F8B29C300C71CBD /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 248D93222F8A31E700C71CBD /* Project object */;
@@ -16,14 +29,61 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		2465EC353018ADC8003A59EA /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				2465EC303018ADC8003A59EA /* My Cards WidgetsExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		2465EC203018ADC7003A59EA /* My Cards WidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "My Cards WidgetsExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		2465EC223018ADC7003A59EA /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		2465EC243018ADC7003A59EA /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		2465EC373018AE5D003A59EA /* My Cards WidgetsExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "My Cards WidgetsExtension.entitlements"; sourceTree = "<group>"; };
 		248D932A2F8A31E700C71CBD /* My Cards.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "My Cards.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		248D933E2F8B29C300C71CBD /* My CardsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "My CardsTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		2465EC313018ADC8003A59EA /* Exceptions for "My Cards Widgets" folder in "My Cards WidgetsExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 2465EC1F3018ADC7003A59EA /* My Cards WidgetsExtension */;
+		};
+		AA0000000000000000000001 /* Exceptions for "My Cards" folder in "My Cards WidgetsExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Storage/WidgetSnapshot.swift,
+				Storage/WidgetSnapshotStore.swift,
+			);
+			target = 2465EC1F3018ADC7003A59EA /* My Cards WidgetsExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		2465EC263018ADC7003A59EA /* My Cards Widgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				2465EC313018ADC8003A59EA /* Exceptions for "My Cards Widgets" folder in "My Cards WidgetsExtension" target */,
+			);
+			path = "My Cards Widgets";
+			sourceTree = "<group>";
+		};
 		248D932C2F8A31E700C71CBD /* My Cards */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AA0000000000000000000001 /* Exceptions for "My Cards" folder in "My Cards WidgetsExtension" target */,
+			);
 			path = "My Cards";
 			sourceTree = "<group>";
 		};
@@ -35,6 +95,15 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		2465EC1D3018ADC7003A59EA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2465EC253018ADC7003A59EA /* SwiftUI.framework in Frameworks */,
+				2465EC233018ADC7003A59EA /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		248D93272F8A31E700C71CBD /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -52,11 +121,23 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		2465EC213018ADC7003A59EA /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				2465EC223018ADC7003A59EA /* WidgetKit.framework */,
+				2465EC243018ADC7003A59EA /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		248D93212F8A31E700C71CBD = {
 			isa = PBXGroup;
 			children = (
+				2465EC373018AE5D003A59EA /* My Cards WidgetsExtension.entitlements */,
 				248D932C2F8A31E700C71CBD /* My Cards */,
 				248D933F2F8B29C300C71CBD /* My CardsTests */,
+				2465EC263018ADC7003A59EA /* My Cards Widgets */,
+				2465EC213018ADC7003A59EA /* Frameworks */,
 				248D932B2F8A31E700C71CBD /* Products */,
 			);
 			sourceTree = "<group>";
@@ -66,6 +147,7 @@
 			children = (
 				248D932A2F8A31E700C71CBD /* My Cards.app */,
 				248D933E2F8B29C300C71CBD /* My CardsTests.xctest */,
+				2465EC203018ADC7003A59EA /* My Cards WidgetsExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -73,6 +155,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		2465EC1F3018ADC7003A59EA /* My Cards WidgetsExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2465EC323018ADC8003A59EA /* Build configuration list for PBXNativeTarget "My Cards WidgetsExtension" */;
+			buildPhases = (
+				2465EC1C3018ADC7003A59EA /* Sources */,
+				2465EC1D3018ADC7003A59EA /* Frameworks */,
+				2465EC1E3018ADC7003A59EA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				2465EC263018ADC7003A59EA /* My Cards Widgets */,
+			);
+			name = "My Cards WidgetsExtension";
+			packageProductDependencies = (
+			);
+			productName = "My Cards WidgetsExtension";
+			productReference = 2465EC203018ADC7003A59EA /* My Cards WidgetsExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		248D93292F8A31E700C71CBD /* My Cards */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 248D93352F8A31E900C71CBD /* Build configuration list for PBXNativeTarget "My Cards" */;
@@ -80,10 +184,12 @@
 				248D93262F8A31E700C71CBD /* Sources */,
 				248D93272F8A31E700C71CBD /* Frameworks */,
 				248D93282F8A31E700C71CBD /* Resources */,
+				2465EC353018ADC8003A59EA /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				2465EC2F3018ADC8003A59EA /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				248D932C2F8A31E700C71CBD /* My Cards */,
@@ -125,9 +231,12 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2640;
+				LastSwiftUpdateCheck = 2660;
 				LastUpgradeCheck = 2660;
 				TargetAttributes = {
+					2465EC1F3018ADC7003A59EA = {
+						CreatedOnToolsVersion = 26.6;
+					};
 					248D93292F8A31E700C71CBD = {
 						CreatedOnToolsVersion = 26.4;
 					};
@@ -153,11 +262,19 @@
 			targets = (
 				248D93292F8A31E700C71CBD /* My Cards */,
 				248D933D2F8B29C300C71CBD /* My CardsTests */,
+				2465EC1F3018ADC7003A59EA /* My Cards WidgetsExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		2465EC1E3018ADC7003A59EA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		248D93282F8A31E700C71CBD /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -175,6 +292,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		2465EC1C3018ADC7003A59EA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		248D93262F8A31E700C71CBD /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -192,6 +316,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		2465EC2F3018ADC8003A59EA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2465EC1F3018ADC7003A59EA /* My Cards WidgetsExtension */;
+			targetProxy = 2465EC2E3018ADC8003A59EA /* PBXContainerItemProxy */;
+		};
 		248D93432F8B29C300C71CBD /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 248D93292F8A31E700C71CBD /* My Cards */;
@@ -200,6 +329,73 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		2465EC333018ADC8003A59EA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = "My Cards WidgetsExtension.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = FUS7NVY2CP;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "My Cards Widgets/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "My Cards Widgets";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.iltc.mycards.My-Cards-Widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		2465EC343018ADC8003A59EA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = "My Cards WidgetsExtension.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = FUS7NVY2CP;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "My Cards Widgets/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "My Cards Widgets";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.iltc.mycards.My-Cards-Widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		248D93332F8A31E900C71CBD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -325,6 +521,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "My Cards/My Cards.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
@@ -372,6 +569,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "My Cards/My Cards.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
@@ -464,6 +662,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		2465EC323018ADC8003A59EA /* Build configuration list for PBXNativeTarget "My Cards WidgetsExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2465EC333018ADC8003A59EA /* Debug */,
+				2465EC343018ADC8003A59EA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		248D93252F8A31E700C71CBD /* Build configuration list for PBXProject "My Cards" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
