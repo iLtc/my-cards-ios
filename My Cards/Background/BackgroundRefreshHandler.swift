@@ -6,9 +6,9 @@ enum BackgroundRefreshHandler {
     static let taskIdentifier = "io.iltc.mycards.refresh"
 
     /// Call once at app launch (before the first runloop iteration).
-    static func register(cardStore: CardStore) {
+    static func register(cardStore: CardStore, refreshLog: RefreshLogStore) {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: nil) { task in
-            handleTask(task as! BGAppRefreshTask, cardStore: cardStore)
+            handleTask(task as! BGAppRefreshTask, cardStore: cardStore, refreshLog: refreshLog)
         }
     }
 
@@ -19,12 +19,16 @@ enum BackgroundRefreshHandler {
         try? BGTaskScheduler.shared.submit(request)
     }
 
-    private static func handleTask(_ task: BGAppRefreshTask, cardStore: CardStore) {
+    private static func handleTask(_ task: BGAppRefreshTask, cardStore: CardStore, refreshLog: RefreshLogStore) {
         // Always schedule the next run before doing work
         scheduleNext()
 
         guard let client = APIClient.fromSettings() else {
-            task.setTaskCompleted(success: false)
+            Task { @MainActor in
+                refreshLog.append(trigger: .backgroundRefresh, success: false)
+                await refreshLog.flushPendingWrites()
+                task.setTaskCompleted(success: false)
+            }
             return
         }
 
@@ -32,8 +36,13 @@ enum BackgroundRefreshHandler {
             do {
                 let cards = try await client.listCards()
                 await MainActor.run { cardStore.update(from: cards) }
+                await MainActor.run { refreshLog.append(trigger: .backgroundRefresh, success: true) }
+                // Make sure the log entry reaches disk before the process may be suspended.
+                await refreshLog.flushPendingWrites()
                 task.setTaskCompleted(success: true)
             } catch {
+                await MainActor.run { refreshLog.append(trigger: .backgroundRefresh, success: false) }
+                await refreshLog.flushPendingWrites()
                 task.setTaskCompleted(success: false)
             }
         }

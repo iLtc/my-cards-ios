@@ -10,14 +10,18 @@ final class CardListViewModel {
     private(set) var lastFetchDate: Date?
 
     private let cardStore: CardStore
+    private let refreshLog: RefreshLogStore
 
     var cards: [Card] { cardStore.cards }
 
-    init(cardStore: CardStore) {
+    init(cardStore: CardStore, refreshLog: RefreshLogStore) {
         self.cardStore = cardStore
+        self.refreshLog = refreshLog
     }
 
-    func fetchCards(using client: APIClient) async {
+    /// Pass a `trigger` only for user-visible refresh events (pull-to-refresh, app open);
+    /// nil skips logging, e.g. for the follow-up fetch after a mutation.
+    func fetchCards(using client: APIClient, trigger: RefreshTrigger? = nil) async {
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
@@ -27,12 +31,14 @@ final class CardListViewModel {
             let cards = try await Task { try await client.listCards() }.value
             cardStore.update(from: cards)
             lastFetchDate = Date()
+            if let trigger { refreshLog.append(trigger: trigger, success: true) }
         } catch is CancellationError {
             // Not a failure — nothing to report.
         } catch let error as URLError where error.code == .cancelled {
             // Same, as surfaced by URLSession.
         } catch {
             errorMessage = "Failed to refresh. Showing cached data."
+            if let trigger { refreshLog.append(trigger: trigger, success: false) }
         }
     }
 
@@ -59,6 +65,6 @@ final class CardListViewModel {
     func refreshIfStale(using client: APIClient) async {
         guard let last = lastFetchDate,
               Date().timeIntervalSince(last) > 2 * 3600 else { return }
-        await fetchCards(using: client)
+        await fetchCards(using: client, trigger: .appOpen)
     }
 }

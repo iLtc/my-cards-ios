@@ -2,6 +2,8 @@
 import SwiftUI
 
 struct SettingsView: View {
+    let refreshLog: RefreshLogStore
+
     @State private var viewModel = SettingsViewModel()
     @Environment(\.dismiss) private var dismiss
     // Hide back button until a URL is saved (first-launch scenario)
@@ -22,6 +24,11 @@ struct SettingsView: View {
                 SecureField("Password", text: $viewModel.password)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
+            }
+            Section("Diagnostics") {
+                NavigationLink("Refresh Log") {
+                    RefreshLogView(store: refreshLog)
+                }
             }
         }
         .navigationTitle("Settings")

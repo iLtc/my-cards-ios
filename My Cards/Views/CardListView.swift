@@ -3,6 +3,7 @@ import SwiftUI
 
 struct CardListView: View {
     let cardStore: CardStore
+    let refreshLog: RefreshLogStore
 
     @State private var viewModel: CardListViewModel
     @State private var showAddSheet = false
@@ -10,9 +11,10 @@ struct CardListView: View {
     @AppStorage("baseURL") private var baseURL: String = ""
     @Environment(\.scenePhase) private var scenePhase
 
-    init(cardStore: CardStore) {
+    init(cardStore: CardStore, refreshLog: RefreshLogStore) {
         self.cardStore = cardStore
-        _viewModel = State(wrappedValue: CardListViewModel(cardStore: cardStore))
+        self.refreshLog = refreshLog
+        _viewModel = State(wrappedValue: CardListViewModel(cardStore: cardStore, refreshLog: refreshLog))
     }
 
     private var client: APIClient? { APIClient.fromSettings() }
@@ -66,7 +68,7 @@ struct CardListView: View {
             }
         }
         .refreshable {
-            if let c = client { await viewModel.fetchCards(using: c) }
+            if let c = client { await viewModel.fetchCards(using: c, trigger: .pullToRefresh) }
         }
         .overlay(alignment: .top) {
             if let error = viewModel.errorMessage {
@@ -94,7 +96,7 @@ struct CardListView: View {
                 showSettings = true
                 return
             }
-            if let c = client { await viewModel.fetchCards(using: c) }
+            if let c = client { await viewModel.fetchCards(using: c, trigger: .appOpen) }
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active, let c = client {
@@ -109,7 +111,7 @@ struct CardListView: View {
             }
         }
         .navigationDestination(isPresented: $showSettings) {
-            SettingsView()
+            SettingsView(refreshLog: refreshLog)
         }
     }
 }
