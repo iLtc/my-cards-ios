@@ -31,6 +31,14 @@ nonisolated final class WidgetSnapshotStore {
         reloadWidgets()
     }
 
+    /// Asks WidgetKit to re-render from the existing snapshot without rewriting it.
+    /// Reload requests made while the app is backgrounded count against WidgetKit's
+    /// reload budget and can be dropped; foreground requests are always honored, so
+    /// the app pushes one of these on every activation to catch up.
+    func requestReload() {
+        reloadWidgets()
+    }
+
     func read() -> WidgetSnapshot? {
         guard let fileURL, let data = try? Data(contentsOf: fileURL) else { return nil }
         return try? WidgetSnapshot.makeDecoder().decode(WidgetSnapshot.self, from: data)

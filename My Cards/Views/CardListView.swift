@@ -108,8 +108,13 @@ struct CardListView: View {
             }
         }
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active, let c = client {
-                Task { await viewModel.refreshIfStale(using: c) }
+            if newPhase == .active {
+                // A background refresh may have updated the snapshot while its own
+                // reload request was throttled; foreground reloads always land.
+                cardStore.requestWidgetReload()
+                if let c = client {
+                    Task { await viewModel.refreshIfStale(using: c) }
+                }
             }
         }
         .sheet(isPresented: $showAddSheet) {

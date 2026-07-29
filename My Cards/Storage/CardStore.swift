@@ -50,6 +50,12 @@ final class CardStore {
         }
     }
 
+    /// Re-renders the widgets from the snapshot already on disk (which a background
+    /// refresh may have written while its own reload request was throttled).
+    func requestWidgetReload() {
+        widgetSnapshots.requestReload()
+    }
+
     /// Waits for any in-flight cache write to land.
     @MainActor
     func flushPendingWrites() async {

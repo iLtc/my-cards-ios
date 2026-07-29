@@ -73,6 +73,18 @@ final class WidgetSnapshotStoreTests: XCTestCase {
         XCTAssertEqual(reloadCount, 1)
     }
 
+    /// The app pushes a reload on foregrounding to recover from throttled
+    /// background reloads; it must not rewrite the snapshot.
+    func testRequestReloadInvokesReloadWithoutWritingSnapshot() {
+        var reloadCount = 0
+        let store = WidgetSnapshotStore(directoryURL: tempDir, reloadWidgets: { reloadCount += 1 })
+
+        store.requestReload()
+
+        XCTAssertEqual(reloadCount, 1)
+        XCTAssertNil(store.read())
+    }
+
     func testNilDirectoryIsNoOp() {
         var reloadCount = 0
         let store = WidgetSnapshotStore(directoryURL: nil, reloadWidgets: { reloadCount += 1 })

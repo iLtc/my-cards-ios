@@ -116,6 +116,20 @@ final class CardStoreTests: XCTestCase {
         )
     }
 
+    /// Foregrounding the app pushes a widget reload through the store without
+    /// mutating cards or the snapshot.
+    @MainActor
+    func testRequestWidgetReloadForwardsToSnapshotStore() {
+        var reloadCount = 0
+        let snapshots = WidgetSnapshotStore(directoryURL: nil, reloadWidgets: { reloadCount += 1 })
+        let store = CardStore(fileURL: tempURL, widgetSnapshots: snapshots)
+
+        store.requestWidgetReload()
+
+        XCTAssertEqual(reloadCount, 1)
+        XCTAssertTrue(store.cards.isEmpty)
+    }
+
     @MainActor
     func testUpdateWithEmptyListWritesSnapshotWithNilName() {
         let dir = FileManager.default.temporaryDirectory

@@ -33,22 +33,30 @@ enum BackgroundRefreshHandler {
         }
 
         let fetchTask = Task {
-            do {
-                let cards = try await client.listCards()
-                await MainActor.run { cardStore.update(from: cards) }
-                await MainActor.run { refreshLog.append(trigger: .backgroundRefresh, success: true) }
-                // Make sure the log entry reaches disk before the process may be suspended.
-                await refreshLog.flushPendingWrites()
-                task.setTaskCompleted(success: true)
-            } catch {
-                await MainActor.run { refreshLog.append(trigger: .backgroundRefresh, success: false) }
-                await refreshLog.flushPendingWrites()
-                task.setTaskCompleted(success: false)
-            }
+            let success = await performRefresh(client: client, cardStore: cardStore, refreshLog: refreshLog)
+            task.setTaskCompleted(success: success)
         }
 
         task.expirationHandler = {
             fetchTask.cancel()
+        }
+    }
+
+    /// Fetches, updates the store (which publishes the widget snapshot), and logs the
+    /// outcome. Everything must be on disk when this returns — the process can be
+    /// suspended as soon as the task is completed.
+    static func performRefresh(client: APIClient, cardStore: CardStore, refreshLog: RefreshLogStore) async -> Bool {
+        do {
+            let cards = try await client.listCards()
+            await MainActor.run { cardStore.update(from: cards) }
+            await MainActor.run { refreshLog.append(trigger: .backgroundRefresh, success: true) }
+            await cardStore.flushPendingWrites()
+            await refreshLog.flushPendingWrites()
+            return true
+        } catch {
+            await MainActor.run { refreshLog.append(trigger: .backgroundRefresh, success: false) }
+            await refreshLog.flushPendingWrites()
+            return false
         }
     }
 }

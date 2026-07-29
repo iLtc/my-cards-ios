@@ -2,9 +2,11 @@
 import SwiftUI
 import WidgetKit
 
-/// Single-entry timeline, `.never` policy, shared by both widgets: the app
-/// pushes reloads via WidgetSnapshotStore after every successful sync, so the
-/// widgets never need to wake themselves. The home widget's relative timestamp
+/// Single-entry timeline shared by both widgets. The app pushes reloads via
+/// WidgetSnapshotStore after every successful sync, but pushes from a background
+/// refresh count against WidgetKit's reload budget and can be dropped — so the
+/// timeline also asks to be re-read hourly (`.after`) as a fallback; each rerun
+/// picks up whatever snapshot is on disk. The home widget's relative timestamp
 /// ticks live without re-rendering.
 struct CardSnapshotProvider: TimelineProvider {
     func placeholder(in context: Context) -> CardWidgetEntry {
@@ -16,7 +18,8 @@ struct CardSnapshotProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<CardWidgetEntry>) -> Void) {
-        completion(Timeline(entries: [.loadCurrent()], policy: .never))
+        let entry = CardWidgetEntry.loadCurrent()
+        completion(Timeline(entries: [entry], policy: .after(entry.date.addingTimeInterval(60 * 60))))
     }
 }
 
